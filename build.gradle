@@ -1,0 +1,74 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.2.0'
+    id 'io.spring.dependency-management' version '1.1.4'
+}
+
+group = 'com.frauddetection'
+version = '1.0.0'
+sourceCompatibility = 17
+
+ext {
+    wekaVersion = '3.8.6'
+    dl4jVersion = '1.0.0-M2.1'
+    springBootVersion = '3.2.0'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'com.h2database:h2'
+    implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
+    implementation 'io.jsonwebtoken:jjwt-impl:0.11.5'
+    implementation 'io.jsonwebtoken:jjwt-jackson:0.11.5'
+    implementation "nz.ac.waikato.cms.weka:weka-stable:${wekaVersion}"
+    implementation "org.deeplearning4j:deeplearning4j-core:${dl4jVersion}"
+    implementation "org.nd4j:nd4j-native-platform:${dl4jVersion}"
+    implementation 'com.opencsv:opencsv:5.8'
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
+}
+
+tasks.register('dataGenerate', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.frauddetection.data.generator.TransactionGenerator'
+    args project.findProperty('args')?.split() ?: []
+}
+
+tasks.register('dataValidate', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.frauddetection.data.validator.DataValidator'
+}
+
+tasks.register('trainReviewModels', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.frauddetection.ml.WekaModelTrainer'
+}
+
+tasks.register('trainTxnModel', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.frauddetection.ml.Dl4jModelTrainer'
+}
+
+task pipelineJar(type: Jar) {
+    archiveClassifier = 'pipeline'
+    from sourceSets.main.output
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes 'Main-Class': 'com.frauddetection.PipelineRunner'
+    }
+}
+
+task runPipeline(type: JavaExec) {
+    group = "application"
+    description = "Run the complete pipeline"
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = "com.frauddetection.PipelineRunner"
+    jvmArgs = ["-Xmx2g"]
+}

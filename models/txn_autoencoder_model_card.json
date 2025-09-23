@@ -1,0 +1,11 @@
+{
+  "model_id" : "txn_autoencoder",
+  "algorithm" : "DL4J Autoencoder",
+  "seed" : 42,
+  "epochs" : 20,
+  "batch_size" : 128,
+  "encoding_dim" : 8,
+  "threshold_95" : 1.123224063767183,
+  "train_samples" : 100000,
+  "input_dim" : 6
+}
