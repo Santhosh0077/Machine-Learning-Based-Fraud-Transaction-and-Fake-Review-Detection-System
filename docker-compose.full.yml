@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  # Backend API
+  fraud-detection-backend:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - JWT_SECRET=fraud-detection-secret-key
+    volumes:
+      - ./models:/app/models:ro
+      - ./data:/app/data:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - fraud-detection-network
+
+  # Frontend React App
+  fraud-detection-frontend:
+    build:
+      context: ./fraud-detection-ui
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    environment:
+      - REACT_APP_API_URL=http://fraud-detection-backend:8080/api
+    depends_on:
+      fraud-detection-backend:
+        condition: service_healthy
+    networks:
+      - fraud-detection-network
+
+networks:
+  fraud-detection-network:
+    driver: bridge
