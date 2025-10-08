@@ -56,7 +56,7 @@ docker-compose -f docker-compose.full.yml up -d
 ### Step 2: Clone & Run
 ```bash
 # Clone the repository
-git clone https://github.com/Rohit-solanki2725/E---Commerce-fraud-detection-system.git
+git clone https://github.com/nishit-sharma-27/E---Commerce-fraud-detection-system.git
 cd E---Commerce-fraud-detection-system
 
 # Start with Docker Compose
@@ -92,7 +92,7 @@ npm --version
 ### Step 2: Clone Repository
 ```bash
 # Clone the project
-git clone https://github.com/Rohit-solanki2725/E---Commerce-fraud-detection-system.git
+git clone https://github.com/nishit-sharma-27/E---Commerce-fraud-detection-system.git
 cd E---Commerce-fraud-detection-system
 ```
 

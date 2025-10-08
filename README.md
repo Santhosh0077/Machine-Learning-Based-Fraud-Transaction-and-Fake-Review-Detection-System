@@ -77,8 +77,8 @@ React Application
 
 ### **1. Clone the Repository**
 ```bash
-git clone https://github.com/Rohit-solanki2725/fraud-detection-system.git
-cd fraud-detection-system
+git clone https://github.com/nishit-sharma-27/E---Commerce-fraud-detection-system.git
+cd E---Commerce-fraud-detection-system
 ```
 
 ### **2. Backend Setup**
