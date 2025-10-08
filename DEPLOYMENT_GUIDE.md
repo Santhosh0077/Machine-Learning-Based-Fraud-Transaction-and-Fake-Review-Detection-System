@@ -362,7 +362,7 @@ export REACT_APP_API_URL=https://your-domain.com/api
 ### Getting Help
 1. Check this deployment guide
 2. Review README.md for detailed documentation
-3. Check GitHub issues: https://github.com/Rohit-solanki2725/E---Commerce-fraud-detection-system/issues
+3. Check GitHub issues: https://github.com/nishit-sharma-27/E---Commerce-fraud-detection-system/issues
 4. Examine application logs for error details
 
 ---
