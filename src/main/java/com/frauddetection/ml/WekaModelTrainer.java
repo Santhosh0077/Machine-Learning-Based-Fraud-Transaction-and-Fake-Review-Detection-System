@@ -1,13 +1,14 @@
 package com.frauddetection.ml;
 
 import weka.classifiers.bayes.NaiveBayes;
-import weka.classifiers.evaluation.Evaluation;
+import weka.classifiers.Evaluation;
 import weka.classifiers.trees.RandomForest;
 import weka.classifiers.Classifier;
 import weka.core.*;
 import weka.core.stemmers.NullStemmer;
 import weka.filters.Filter;
 import weka.filters.unsupervised.attribute.StringToWordVector;
+import weka.filters.supervised.instance.Resample;
 import weka.core.converters.CSVLoader;
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.*;
@@ -39,14 +40,14 @@ public class WekaModelTrainer {
         stwv.setTFTransform(true);
         stwv.setIDFTransform(true);
         stwv.setStemmer(new NullStemmer());
-        stwv.setWordsToKeep(100); // Limit vocabulary size
+        stwv.setWordsToKeep(200); // Reduced vocabulary size
         stwv.setInputFormat(train);
         train = Filter.useFilter(train, stwv);
         test = Filter.useFilter(test, stwv);
         
         Files.createDirectories(Paths.get("models"));
         
-        // Train NaiveBayes (simpler and less memory intensive)
+        // Use NaiveBayes with standard settings
         NaiveBayes nb = new NaiveBayes();
         trainAndEvaluate(nb, "review_nb", train, test, seed);
     }

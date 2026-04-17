@@ -4,7 +4,10 @@ import { useAuth } from '../contexts/AuthContext'
 import { useNavigate, Link } from 'react-router-dom'
 
 export default function Register() {
-  const [form, setForm] = useState({ name: "", email: "", password: "", role: "USER" })
+  const [form, setForm] = useState({ name: "", email: "", password: "" })
+  const [verificationCode, setVerificationCode] = useState("")
+  const [generatedCode, setGeneratedCode] = useState("")
+  const [step, setStep] = useState(1) // 1 = register, 2 = verify email
   const { register } = useAuth()
   const navigate = useNavigate()
 
@@ -12,7 +15,11 @@ export default function Register() {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
 
-  const handleSubmit = async (e) => {
+  const generateVerificationCode = () => {
+    return Math.floor(100000 + Math.random() * 900000).toString()
+  }
+
+  const handleSendVerification = async (e) => {
     e.preventDefault()
     
     // Basic validation
@@ -25,11 +32,27 @@ export default function Register() {
       alert("Password must be at least 6 characters long")
       return
     }
+
+    // Generate verification code
+    const code = generateVerificationCode()
+    setGeneratedCode(code)
+    setStep(2)
+    
+    alert(`Verification code sent to ${form.email}!\n\nFor demo purposes, your code is: ${code}\n\nIn production, this would be sent via SMTP email.`)
+  }
+
+  const handleVerifyAndRegister = async (e) => {
+    e.preventDefault()
+    
+    if (verificationCode !== generatedCode) {
+      alert("Invalid verification code. Please try again.")
+      return
+    }
     
     try {
-      const result = await register(form.name, form.email, form.password, form.role || 'USER')
+      const result = await register(form.name, form.email, form.password, 'USER')
       if (result.success) {
-        alert("Signup successful! Welcome to Fraud Detection System.")
+        alert("Email verified! Account created successfully!")
         navigate("/dashboard")
       } else {
         alert("Signup failed: " + result.error)
@@ -37,6 +60,12 @@ export default function Register() {
     } catch (err) {
       alert("Signup failed: " + (err.message || "Network error or server unavailable"))
     }
+  }
+
+  const handleResendCode = () => {
+    const newCode = generateVerificationCode()
+    setGeneratedCode(newCode)
+    alert(`New verification code sent!\n\nFor demo purposes, your code is: ${newCode}`)
   }
 
   return (
@@ -87,7 +116,7 @@ export default function Register() {
             letterSpacing: '2px',
           }}
         >
-          CREATE ACCOUNT
+          {step === 1 ? "CREATE ACCOUNT" : "VERIFY EMAIL"}
         </Typography>
         <Typography 
           variant="body2" 
@@ -98,160 +127,237 @@ export default function Register() {
             fontSize: '14px'
           }}
         >
-          Create your fraud detection account
+          {step === 1 ? "Create your fraud detection account" : "Enter the verification code sent to your email"}
         </Typography>
         
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <TextField 
-            name="name" 
-            label="Full Name" 
-            variant="outlined" 
-            onChange={handleChange} 
-            required 
-            fullWidth 
-            InputLabelProps={{ 
-              style: { color: '#a0a0a0' } 
-            }} 
-            InputProps={{ 
-              style: { 
-                color: '#ffffff',
-                background: 'rgba(255, 255, 255, 0.1)',
-                borderRadius: '12px',
-              } 
-            }}
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                '& fieldset': { borderColor: 'rgba(0, 242, 254, 0.3)' },
-                '&:hover fieldset': { borderColor: '#00f2fe' },
-                '&.Mui-focused fieldset': { borderColor: '#00f2fe' },
-              },
-            }}
-          />
-          
-          <TextField 
-            name="email" 
-            label="Email" 
-            type="email" 
-            onChange={handleChange} 
-            required 
-            fullWidth 
-            InputLabelProps={{ 
-              style: { color: '#a0a0a0' } 
-            }} 
-            InputProps={{ 
-              style: { 
-                color: '#ffffff',
-                background: 'rgba(255, 255, 255, 0.1)',
-                borderRadius: '12px',
-              } 
-            }}
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                '& fieldset': { borderColor: 'rgba(0, 242, 254, 0.3)' },
-                '&:hover fieldset': { borderColor: '#00f2fe' },
-                '&.Mui-focused fieldset': { borderColor: '#00f2fe' },
-              },
-            }}
-          />
-          
-          <TextField 
-            name="password" 
-            label="Password" 
-            type="password" 
-            onChange={handleChange} 
-            required 
-            fullWidth 
-            InputLabelProps={{ 
-              style: { color: '#a0a0a0' } 
-            }} 
-            InputProps={{ 
-              style: { 
-                color: '#ffffff',
-                background: 'rgba(255, 255, 255, 0.1)',
-                borderRadius: '12px',
-              } 
-            }}
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                '& fieldset': { borderColor: 'rgba(0, 242, 254, 0.3)' },
-                '&:hover fieldset': { borderColor: '#00f2fe' },
-                '&.Mui-focused fieldset': { borderColor: '#00f2fe' },
-              },
-            }}
-          />
-          
-          <TextField 
-            name="role" 
-            label="Role (admin/seller/customer)" 
-            onChange={handleChange} 
-            fullWidth 
-            InputLabelProps={{ 
-              style: { color: '#a0a0a0' } 
-            }} 
-            InputProps={{ 
-              style: { 
-                color: '#ffffff',
-                background: 'rgba(255, 255, 255, 0.1)',
-                borderRadius: '12px',
-              } 
-            }}
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                '& fieldset': { borderColor: 'rgba(0, 242, 254, 0.3)' },
-                '&:hover fieldset': { borderColor: '#00f2fe' },
-                '&.Mui-focused fieldset': { borderColor: '#00f2fe' },
-              },
-            }}
-          />
-          
-          <Button 
-            type="submit" 
-            variant="contained" 
-            aria-label="Create account"
-            sx={{
-              mt: 3,
-              mb: 2,
-              background: 'linear-gradient(45deg, #00f2fe, #4facfe)',
-              color: '#000',
-              fontWeight: 'bold',
-              padding: '12px 24px',
-              borderRadius: '25px',
-              fontSize: '16px',
-              letterSpacing: '1px',
-              minHeight: '48px',
-              boxShadow: '0 10px 25px rgba(0, 242, 254, 0.4)',
-              transition: 'all 0.3s ease',
-              '&:hover': {
-                background: 'linear-gradient(45deg, #4facfe, #00f2fe)',
-                boxShadow: '0 15px 35px rgba(0, 242, 254, 0.6)',
-                transform: 'translateY(-2px)',
-              },
-              '&:focus': {
-                outline: '2px solid #00f2fe',
-                outlineOffset: '2px',
-              }
-            }}
-          >
-            SIGN UP
-          </Button>
-          <Box sx={{ textAlign: 'center' }}>
-            <MuiLink 
-              component={Link}
-              to="/login" 
-              variant="body2"
-              sx={{ 
-                color: '#a0a0a0',
-                textDecoration: 'none',
+        {step === 1 ? (
+          <form onSubmit={handleSendVerification} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <TextField 
+              name="name" 
+              label="Full Name" 
+              variant="outlined" 
+              onChange={handleChange} 
+              required 
+              fullWidth 
+              InputLabelProps={{ 
+                style: { color: '#a0a0a0' } 
+              }} 
+              InputProps={{ 
+                style: { 
+                  color: '#ffffff',
+                  background: 'rgba(255, 255, 255, 0.1)',
+                  borderRadius: '12px',
+                } 
+              }}
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  '& fieldset': { borderColor: 'rgba(0, 242, 254, 0.3)' },
+                  '&:hover fieldset': { borderColor: '#00f2fe' },
+                  '&.Mui-focused fieldset': { borderColor: '#00f2fe' },
+                },
+              }}
+            />
+            
+            <TextField 
+              name="email" 
+              label="Email" 
+              type="email" 
+              onChange={handleChange} 
+              required 
+              fullWidth 
+              InputLabelProps={{ 
+                style: { color: '#a0a0a0' } 
+              }} 
+              InputProps={{ 
+                style: { 
+                  color: '#ffffff',
+                  background: 'rgba(255, 255, 255, 0.1)',
+                  borderRadius: '12px',
+                } 
+              }}
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  '& fieldset': { borderColor: 'rgba(0, 242, 254, 0.3)' },
+                  '&:hover fieldset': { borderColor: '#00f2fe' },
+                  '&.Mui-focused fieldset': { borderColor: '#00f2fe' },
+                },
+              }}
+            />
+            
+            <TextField 
+              name="password" 
+              label="Password" 
+              type="password" 
+              onChange={handleChange} 
+              required 
+              fullWidth 
+              InputLabelProps={{ 
+                style: { color: '#a0a0a0' } 
+              }} 
+              InputProps={{ 
+                style: { 
+                  color: '#ffffff',
+                  background: 'rgba(255, 255, 255, 0.1)',
+                  borderRadius: '12px',
+                } 
+              }}
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  '& fieldset': { borderColor: 'rgba(0, 242, 254, 0.3)' },
+                  '&:hover fieldset': { borderColor: '#00f2fe' },
+                  '&.Mui-focused fieldset': { borderColor: '#00f2fe' },
+                },
+              }}
+            />
+            
+            <Button 
+              type="submit" 
+              variant="contained" 
+              aria-label="Send verification code"
+              sx={{
+                mt: 3,
+                mb: 2,
+                background: 'linear-gradient(45deg, #00f2fe, #4facfe)',
+                color: '#000',
+                fontWeight: 'bold',
+                padding: '12px 24px',
+                borderRadius: '25px',
+                fontSize: '16px',
+                letterSpacing: '1px',
+                minHeight: '48px',
+                boxShadow: '0 10px 25px rgba(0, 242, 254, 0.4)',
+                transition: 'all 0.3s ease',
                 '&:hover': {
-                  color: '#00f2fe',
-                  textDecoration: 'underline',
+                  background: 'linear-gradient(45deg, #4facfe, #00f2fe)',
+                  boxShadow: '0 15px 35px rgba(0, 242, 254, 0.6)',
+                  transform: 'translateY(-2px)',
+                },
+                '&:focus': {
+                  outline: '2px solid #00f2fe',
+                  outlineOffset: '2px',
                 }
               }}
             >
-              Already have an account? Sign In
-            </MuiLink>
-          </Box>
-        </form>
+              SEND VERIFICATION CODE
+            </Button>
+            <Box sx={{ textAlign: 'center' }}>
+              <MuiLink 
+                component={Link}
+                to="/login" 
+                variant="body2"
+                sx={{ 
+                  color: '#a0a0a0',
+                  textDecoration: 'none',
+                  '&:hover': {
+                    color: '#00f2fe',
+                    textDecoration: 'underline',
+                  }
+                }}
+              >
+                Already have an account? Sign In
+              </MuiLink>
+            </Box>
+          </form>
+        ) : (
+          <form onSubmit={handleVerifyAndRegister} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <TextField 
+              name="verificationCode" 
+              label="Verification Code" 
+              variant="outlined" 
+              value={verificationCode}
+              onChange={(e) => setVerificationCode(e.target.value)}
+              required 
+              fullWidth 
+              placeholder="Enter 6-digit code"
+              InputLabelProps={{ 
+                style: { color: '#a0a0a0' } 
+              }} 
+              InputProps={{ 
+                style: { 
+                  color: '#ffffff',
+                  background: 'rgba(255, 255, 255, 0.1)',
+                  borderRadius: '12px',
+                } 
+              }}
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  '& fieldset': { borderColor: 'rgba(0, 242, 254, 0.3)' },
+                  '&:hover fieldset': { borderColor: '#00f2fe' },
+                  '&.Mui-focused fieldset': { borderColor: '#00f2fe' },
+                },
+              }}
+            />
+            
+            <Button 
+              type="submit" 
+              variant="contained" 
+              aria-label="Verify and create account"
+              sx={{
+                mt: 3,
+                mb: 2,
+                background: 'linear-gradient(45deg, #00f2fe, #4facfe)',
+                color: '#000',
+                fontWeight: 'bold',
+                padding: '12px 24px',
+                borderRadius: '25px',
+                fontSize: '16px',
+                letterSpacing: '1px',
+                minHeight: '48px',
+                boxShadow: '0 10px 25px rgba(0, 242, 254, 0.4)',
+                transition: 'all 0.3s ease',
+                '&:hover': {
+                  background: 'linear-gradient(45deg, #4facfe, #00f2fe)',
+                  boxShadow: '0 15px 35px rgba(0, 242, 254, 0.6)',
+                  transform: 'translateY(-2px)',
+                },
+                '&:focus': {
+                  outline: '2px solid #00f2fe',
+                  outlineOffset: '2px',
+                }
+              }}
+            >
+              VERIFY & CREATE ACCOUNT
+            </Button>
+            
+            <Box sx={{ textAlign: 'center' }}>
+              <MuiLink 
+                component="button"
+                type="button"
+                variant="body2"
+                onClick={handleResendCode}
+                sx={{ 
+                  color: '#a0a0a0',
+                  textDecoration: 'none',
+                  '&:hover': {
+                    color: '#00f2fe',
+                    textDecoration: 'underline',
+                  }
+                }}
+              >
+                Resend Verification Code
+              </MuiLink>
+            </Box>
+            
+            <Box sx={{ textAlign: 'center', mt: 2 }}>
+              <MuiLink 
+                component="button"
+                type="button"
+                variant="body2"
+                onClick={() => setStep(1)}
+                sx={{ 
+                  color: '#a0a0a0',
+                  textDecoration: 'none',
+                  '&:hover': {
+                    color: '#00f2fe',
+                    textDecoration: 'underline',
+                  }
+                }}
+              >
+                Go Back
+              </MuiLink>
+            </Box>
+          </form>
+        )}
       </Card>
     </Box>
   )

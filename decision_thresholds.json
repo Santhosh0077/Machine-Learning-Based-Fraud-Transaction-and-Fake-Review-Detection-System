@@ -1,6 +1,6 @@
 {
   "review_high": 0.8,
   "review_medium": 0.5,
-  "txn_high": 0.01,
-  "txn_medium": 0.005
+  "txn_high": 1.5,
+  "txn_medium": 0.8
 }
